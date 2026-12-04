@@ -176,13 +176,6 @@ export const CartPage = () => {
                                 {ci.product.category?.name}
                               </p>
                             </div>
-                            <button
-                              type="button"
-                              className="btn btn-link text-danger p-0 text-decoration-none fs-5"
-                              onClick={() => removeFromCart(ci._id)}
-                              title="Remove item">
-                              ✕
-                            </button>
                           </div>
 
                           <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
