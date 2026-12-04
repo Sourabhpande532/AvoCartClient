@@ -36,8 +36,12 @@ export default function FiltersSidebar({
     }
   };
 
+  const activeRating = Number(rating || sortByRating || 0);
+  const activeRatingBucket =
+    activeRating >= 1 ? Math.min(4, Math.floor(activeRating)) : 0;
+
   const handleRatingToggle = (starVal) => {
-    if (Number(sortByRating) === starVal) {
+    if (activeRatingBucket === starVal) {
       setSortByRating("");
       if (setRating) setRating(0);
     } else {
@@ -174,9 +178,7 @@ export default function FiltersSidebar({
         <div className="d-flex justify-content-between align-items-center">
           <span className="attirex-filter-heading mb-0">RATINGS</span>
           <span className="small fw-bold" style={{ fontSize: "0.82rem" }}>
-            {Number(rating || sortByRating || 0) > 0
-              ? `${Number(rating || sortByRating)}★ & up`
-              : "All"}
+            {activeRating > 0 ? `${activeRating}★ & up` : "All"}
           </span>
         </div>
         <input
@@ -184,7 +186,7 @@ export default function FiltersSidebar({
           min="0"
           max="5"
           step="0.5"
-          value={Number(rating || sortByRating || 0)}
+          value={activeRating}
           onChange={(e) => {
             const val = Number(e.target.value);
             if (setRating) setRating(val);
@@ -203,7 +205,7 @@ export default function FiltersSidebar({
             <input
               type="checkbox"
               id={`${idPrefix}star-${starVal}`}
-              checked={Number(sortByRating || rating) === starVal}
+              checked={activeRatingBucket === starVal}
               onChange={() => handleRatingToggle(starVal)}
             />
             <label htmlFor={`${idPrefix}star-${starVal}`}>

@@ -7,6 +7,7 @@ export const Checkout = () => {
   const { cart, addresses, placeOrders, coupon, isCouponApplied } = useAppFeatures();
   const [popup, setPopup] = useState({ show: false, message: "" });
   const [orderPlaced, setOrderPlaced] = useState(false);
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   const redirectTimerRef = useRef(null);
 
   const showPopup = (msg) => setPopup({ show: true, message: msg });
@@ -52,12 +53,15 @@ export const Checkout = () => {
     };
   }, []);
 
+  const validCart = useMemo(
+    () => (cart || []).filter((ci) => Boolean(ci?.product)),
+    [cart]
+  );
+
   const { finalTotal, totalMRP, totalDiscount, totalDelivery, couponDiscount } =
     useMemo(() => {
-      const summary = cart.reduce(
+      const summary = validCart.reduce(
         (acc, item) => {
-          if (!item?.product) return acc;
-
           const { price = 0, discount = 0, deliveryCharge = 0 } = item.product;
           const qty = item.qty || 1;
 
@@ -79,7 +83,7 @@ export const Checkout = () => {
       summary.couponDiscount = appliedCoupon;
       summary.finalTotal = Math.max(0, summary.finalTotal - appliedCoupon);
       return summary;
-    }, [cart, coupon, isCouponApplied]);
+    }, [validCart, coupon, isCouponApplied]);
 
   const selectedAddress =
     displayAddresses.find((a) => a._id === selectedAddressId) ||
@@ -87,19 +91,25 @@ export const Checkout = () => {
 
   const doCheckout = async () => {
     if (!selectedAddress) return showPopup("Please select an address");
-    if (cart.length === 0) return showPopup("Cart is empty");
+    if (validCart.length === 0) return showPopup("Cart is empty");
+    if (isPlacingOrder) return;
 
-    const order = await placeOrders({
-      items: cart.map((ci) => ({ product: ci.product._id, qty: ci.qty })),
-      total: Math.round(finalTotal),
-      address: selectedAddress,
-    });
+    setIsPlacingOrder(true);
+    try {
+      const order = await placeOrders({
+        items: validCart.map((ci) => ({ product: ci.product._id, qty: ci.qty })),
+        total: Math.round(finalTotal),
+        address: selectedAddress,
+      });
 
-    if (order) {
-      setOrderPlaced(true);
-      redirectTimerRef.current = setTimeout(() => {
-        navigate("/profile");
-      }, 3000);
+      if (order) {
+        setOrderPlaced(true);
+        redirectTimerRef.current = setTimeout(() => {
+          navigate("/profile");
+        }, 3000);
+      }
+    } finally {
+      setIsPlacingOrder(false);
     }
   };
 
@@ -155,7 +165,7 @@ export const Checkout = () => {
               </h5>
               <Link
                 to="/profile"
-                className="btn btn-sm attirex-btn-outline rounded-1 fw-bold"
+                className="btn btn-sm attirex-btn-outline w-auto flex-shrink-0 rounded-1 fw-bold"
               >
                 + Add / Manage Address
               </Link>
@@ -225,7 +235,7 @@ export const Checkout = () => {
               <span>Qty</span>
             </div>
             <div className="d-flex flex-column gap-2 mb-4">
-              {cart.map((item) => (
+              {validCart.map((item) => (
                 <div
                   key={item._id}
                   className="d-flex justify-content-between align-items-center small"
@@ -245,7 +255,7 @@ export const Checkout = () => {
 
             <div className="d-flex justify-content-between mb-2 small">
               <span className="text-muted">
-                Price ({cart.length} {cart.length === 1 ? "item" : "items"})
+                Price ({validCart.length} {validCart.length === 1 ? "item" : "items"})
               </span>
               <span className="fw-semibold">₹{totalMRP.toFixed(0)}</span>
             </div>
@@ -296,11 +306,12 @@ export const Checkout = () => {
             )}
 
             <button
+              type="button"
               className="btn attirex-btn-primary w-100 py-2 rounded-1 fw-bold text-uppercase"
               onClick={doCheckout}
-              disabled={cart.length === 0}
+              disabled={validCart.length === 0 || !selectedAddress || isPlacingOrder}
             >
-              Place Order
+              {isPlacingOrder ? "Placing Order..." : "Place Order"}
             </button>
           </div>
         </div>

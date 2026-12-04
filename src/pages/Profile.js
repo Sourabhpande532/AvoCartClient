@@ -33,27 +33,50 @@ export const Profile = () => {
     phone: "",
   });
   const [editingId, setEditingId] = useState(null);
+  const [isSavingAddress, setIsSavingAddress] = useState(false);
+
+  const isAddressIncomplete =
+    !form.name.trim() ||
+    !form.street.trim() ||
+    !form.city.trim() ||
+    !form.state.trim() ||
+    !form.zip.trim() ||
+    !form.phone.trim();
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    if (!/^\d{6}$/.test(form.zip)) {
+    if (isAddressIncomplete || isSavingAddress) return;
+    const trimmedForm = {
+      name: form.name.trim(),
+      street: form.street.trim(),
+      city: form.city.trim(),
+      state: form.state.trim(),
+      zip: form.zip.trim(),
+      phone: form.phone.trim(),
+    };
+    if (!/^\d{6}$/.test(trimmedForm.zip)) {
       pushAlert({ type: "error", text: "Pincode must be exactly 6 digits." });
       return;
     }
-    if (!/^\d{10}$/.test(form.phone)) {
+    if (!/^\d{10}$/.test(trimmedForm.phone)) {
       pushAlert({
         type: "error",
         text: "Phone number must be exactly 10 digits.",
       });
       return;
     }
-    if (editingId) {
-      await updateAddress(editingId, form);
-      setEditingId(null);
-    } else {
-      await addAddress(form);
+    setIsSavingAddress(true);
+    try {
+      if (editingId) {
+        await updateAddress(editingId, trimmedForm);
+        setEditingId(null);
+      } else {
+        await addAddress(trimmedForm);
+      }
+      setForm({ name: "", street: "", city: "", state: "", zip: "", phone: "" });
+    } finally {
+      setIsSavingAddress(false);
     }
-    setForm({ name: "", street: "", city: "", state: "", zip: "", phone: "" });
   };
 
   const onEdit = (a) => {
@@ -319,8 +342,16 @@ export const Profile = () => {
                 </div>
               </div>
 
-              <button className="btn attirex-btn-primary w-100 mt-4 py-2 rounded-1 fw-bold text-uppercase">
-                {editingId ? "Update Address" : "Save Address"}
+              <button
+                type="submit"
+                className="btn attirex-btn-primary w-100 mt-4 py-2 rounded-1 fw-bold text-uppercase"
+                disabled={isAddressIncomplete || isSavingAddress}
+              >
+                {isSavingAddress
+                  ? "Saving..."
+                  : editingId
+                  ? "Update Address"
+                  : "Save Address"}
               </button>
               {editingId && (
                 <button

@@ -77,10 +77,12 @@ const AppProvider = ({ children }) => {
       if (!silent) {
         pushAlert({ type: "success", text: "Added to cart" });
       }
+      return true;
     } catch (error) {
       if (!silent) {
         pushAlert({ type: "error", text: "Failed to add to cart" });
       }
+      return false;
     }
   };
 
@@ -129,10 +131,12 @@ const AppProvider = ({ children }) => {
       if (!silent) {
         pushAlert({ type: "success", text: "Added to wishlist" });
       }
+      return true;
     } catch (error) {
       if (!silent) {
         pushAlert({ type: "error", text: "Failed to add to wishlist" });
       }
+      return false;
     }
   };
 
@@ -152,24 +156,39 @@ const AppProvider = ({ children }) => {
 
   const moveFromCartToWishlist = async (cartItem) => {
     if (!cartItem?.product?._id) return;
-    try {
-      await addToWishlist(cartItem.product._id, true);
-      await removeFromCart(cartItem._id, true);
-      pushAlert({ type: "success", text: "Moved to wishlist" });
-    } catch (error) {
-      pushAlert({ type: "error", text: "Failed to move item to wishlist" });
+    const alreadyInWishlist = (wishlist || []).some(
+      (w) => w?.product?._id === cartItem.product._id
+    );
+    const added = await addToWishlist(cartItem.product._id, true);
+    if (!added) {
+      pushAlert({ type: "error", text: "Failed to add item to wishlist" });
+      return;
     }
+    pushAlert({
+      type: alreadyInWishlist ? "info" : "success",
+      text: alreadyInWishlist ? "Already in wishlist" : "Added to wishlist",
+    });
   };
 
   const moveFromWishlistToCart = async (wishlistItem) => {
     if (!wishlistItem?.product?._id) return;
-    try {
-      await addToCart(wishlistItem.product._id, 1, wishlistItem.size || "M", true);
-      await removeFromWishlist(wishlistItem._id, true);
-      pushAlert({ type: "success", text: "Moved to cart" });
-    } catch (error) {
-      pushAlert({ type: "error", text: "Failed to move item to cart" });
+    const alreadyInCart = (cart || []).some(
+      (c) => c?.product?._id === wishlistItem.product._id
+    );
+    const added = await addToCart(
+      wishlistItem.product._id,
+      1,
+      wishlistItem.size || "M",
+      true
+    );
+    if (!added) {
+      pushAlert({ type: "error", text: "Failed to add item to cart" });
+      return;
     }
+    pushAlert({
+      type: alreadyInCart ? "info" : "success",
+      text: alreadyInCart ? "Quantity increased in cart" : "Added to cart",
+    });
   };
 
   const fetchAddresses = async () => {

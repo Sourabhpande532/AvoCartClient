@@ -145,32 +145,6 @@ const Footer = () => {
               <li>
                 <button
                   type="button"
-                  onClick={() =>
-                    handleSupportAction(
-                      "Select an order to initiate return or replacement."
-                    )
-                  }
-                  className="attirex-footer-link"
-                >
-                  Order Returns
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleSupportAction(
-                      "Real-time order delivery updates in your profile."
-                    )
-                  }
-                  className="attirex-footer-link"
-                >
-                  Track Order
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
                   onClick={() => handleSupportAction()}
                   className="attirex-footer-link"
                 >
