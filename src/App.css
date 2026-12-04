@@ -2354,6 +2354,47 @@ body {
   text-security: disc;
 }
 
+.auth-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-field .auth-password-input {
+  padding-right: 2.65rem;
+}
+
+.auth-eye-btn {
+  position: absolute;
+  right: 0.55rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  padding: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.auth-eye-btn:hover {
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.app-container.light .auth-eye-btn {
+  color: #475569;
+}
+
+.app-container.light .auth-eye-btn:hover {
+  color: var(--deep-blue);
+  background: rgba(18, 25, 50, 0.06);
+}
+
 .auth-btn-primary {
   background: #2563eb;
   border: none;
