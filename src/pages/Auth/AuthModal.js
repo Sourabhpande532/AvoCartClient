@@ -4,6 +4,53 @@ import { useAuth } from "../../contexts/AuthContext";
 
 const BASE_URL = process.env.REACT_APP_SERVER_URL || "https://avo-cart-server.vercel.app";
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/;
+const ALLOWED_TLDS = new Set([
+  "com",
+  "in",
+  "org",
+  "net",
+  "edu",
+  "gov",
+  "io",
+  "co.in",
+  "co.uk",
+  "ac.in",
+  "org.in",
+  "edu.in",
+  "ai",
+  "dev",
+  "app",
+  "me",
+  "info",
+  "biz",
+  "us",
+  "uk",
+  "ca",
+  "au",
+  "de",
+  "fr",
+  "jp",
+  "tech",
+  "store",
+  "online",
+]);
+
+const getEmailValidationError = (email) => {
+  if (!EMAIL_REGEX.test(email)) {
+    return "Please enter a valid email address (e.g. name@example.com).";
+  }
+  const domain = email.split("@")[1]?.toLowerCase() || "";
+  if (domain.startsWith("gmail.") && domain !== "gmail.com") {
+    return "Please enter a valid Gmail address (e.g. name@gmail.com).";
+  }
+  const parts = domain.split(".");
+  const singleTld = parts[parts.length - 1];
+  const doubleTld = parts.length >= 3 ? parts.slice(-2).join(".") : "";
+  if (!ALLOWED_TLDS.has(doubleTld) && !ALLOWED_TLDS.has(singleTld)) {
+    return "Please enter an email with a valid domain extension (e.g. .com, .in, .org).";
+  }
+  return "";
+};
 
 const AuthModal = () => {
   const [tab, setTab] = useState("signin");
@@ -36,8 +83,9 @@ const AuthModal = () => {
     e.preventDefault();
     setError("");
     const trimmedEmail = formData.email.trim();
-    if (!EMAIL_REGEX.test(trimmedEmail)) {
-      setError("Please enter a valid email address (e.g. name@example.com).");
+    const emailError = getEmailValidationError(trimmedEmail);
+    if (emailError) {
+      setError(emailError);
       return;
     }
     setSubmitting(true);
@@ -68,8 +116,9 @@ const AuthModal = () => {
       setError("Full name is required.");
       return;
     }
-    if (!EMAIL_REGEX.test(trimmedEmail)) {
-      setError("Please enter a valid email address (e.g. name@example.com).");
+    const emailError = getEmailValidationError(trimmedEmail);
+    if (emailError) {
+      setError(emailError);
       return;
     }
     if (formData.password.length < 6) {
